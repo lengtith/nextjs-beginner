@@ -27,6 +27,8 @@ const Navbar = () => {
         <Link href={"/counter"}>Counter</Link>
         <Link href={"/profile"}>Profile</Link>
         <Link href="/products">Products</Link>
+        <Link href="/students">Students</Link>
+        <Link href="/classes">Classes</Link>
 
         <Link href="/features">Features</Link>
 
