@@ -20,10 +20,12 @@ export async function GET() {
 }
 
 // POST /api/classes: create a class { name }
-export async function POST() {
+export async function POST(request: Request) {
   try {
-    // const { name } = await request.json();
-    const name = "Web Development";
+    const { name } = await request.json();
+    if (!name?.trim()) {
+      return Response.json({ message: "Name is required" }, { status: 400 });
+    }
 
     const db = await connectToMongoDB();
     // await connectMongoose();

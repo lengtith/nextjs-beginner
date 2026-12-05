@@ -40,12 +40,14 @@ export async function PUT(request: Request, { params }: Params) {
     const { id } = await params;
     if (!ObjectId.isValid(id)) return invalidId();
 
-    // const form = await request.json();
-    const form = {
-      name: "Sok Dara",
-      age: 21,
-      card: { number: "C-001", expires: "2028-12-31" },
-    };
+    const { name, age, card } = await request.json();
+    if (!name?.trim() || Number.isNaN(Number(age))) {
+      return Response.json(
+        { message: "Name and a valid age are required" },
+        { status: 400 },
+      );
+    }
+    const form = { name, age: Number(age), card };
 
     const db = await connectToMongoDB();
     // await connectMongoose();
@@ -72,8 +74,12 @@ export async function PATCH(request: Request, { params }: Params) {
     const { id } = await params;
     if (!ObjectId.isValid(id)) return invalidId();
 
-    // const form = await request.json();
-    const form = { age: 22 };
+    // only keep the fields the form actually sent
+    const body = await request.json();
+    const form: Record<string, unknown> = {};
+    if (body.name !== undefined) form.name = body.name;
+    if (body.age !== undefined) form.age = Number(body.age);
+    if (body.card !== undefined) form.card = body.card;
 
     const db = await connectToMongoDB();
     // await connectMongoose();

@@ -41,8 +41,10 @@ export async function PATCH(request: Request, { params }: Params) {
     const { id } = await params;
     if (!ObjectId.isValid(id)) return invalidId();
 
-    // const { name } = await request.json();
-    const name = "Advanced Web Development";
+    const { name } = await request.json();
+    if (!name?.trim()) {
+      return Response.json({ message: "Name is required" }, { status: 400 });
+    }
 
     const db = await connectToMongoDB();
     // await connectMongoose();

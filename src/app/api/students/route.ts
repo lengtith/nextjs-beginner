@@ -30,16 +30,26 @@ type Student = {
 
 // ===== Version 1 : 1 → EMBED =====
 // The card lives INSIDE the student document: card: { number, expires }
-export async function POST() {
+export async function POST(request: Request) {
   try {
+    const form = await request.json();
+    if (!form.name?.trim() || Number.isNaN(Number(form.age))) {
+      return Response.json(
+        { message: "Name and a valid age are required" },
+        { status: 400 },
+      );
+    }
+
     const db = await connectToMongoDB();
     // await connectMongoose();
 
     const student: Student = {
-      name: "Sok Dara",
-      age: 20,
-      card: { number: "C-001", expires: "2027-12-31" },
+      name: form.name,
+      age: Number(form.age),
     };
+    if (form.card?.number) {
+      student.card = { number: form.card.number, expires: form.card.expires };
+    }
 
     const result = await db.collection("students").insertOne(student);
     // const result = await StudentModel.create(student);
