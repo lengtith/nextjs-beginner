@@ -1,20 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-
-// 1 : 1 → the card is embedded inside the student
-type Student = {
-  _id: string;
-  name: string;
-  age: number;
-  card?: { number: string; expires: string };
-};
+import { useState } from "react";
+import { useAllStudents } from "@/hooks/useStudents";
 
 export default function StudentsPage() {
-  const [students, setStudents] = useState<Student[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const {
+    data: students = [],
+    isLoading: loading,
+    isError,
+    error,
+  } = useAllStudents();
 
   const [name, setName] = useState("");
   const [age, setAge] = useState("");
@@ -22,24 +18,8 @@ export default function StudentsPage() {
   const [cardExpires, setCardExpires] = useState("");
   const [saving, setSaving] = useState(false);
 
-  // GET all students
-  async function loadStudents() {
-    try {
-      const response = await fetch("/api/students");
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message);
-      setStudents(data);
-      setError("");
-    } catch (err) {
-      setError(String(err));
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    loadStudents();
-  }, []);
+  if (loading) return <p>Loading...</p>;
+  if (isError) return <p className="text-red-600">{error.message}</p>;
 
   // POST a new student with the card inside (embed)
   async function createStudent(e: React.FormEvent) {
@@ -62,9 +42,9 @@ export default function StudentsPage() {
       setAge("");
       setCardNumber("");
       setCardExpires("");
-      await loadStudents();
+      // await loadStudents();
     } catch (err) {
-      setError(String(err));
+      // setError(String(err));
     } finally {
       setSaving(false);
     }
@@ -84,7 +64,10 @@ export default function StudentsPage() {
               · card is embedded (1 : 1) · classes via enrollments (N : N)
             </p>
           </div>
-          <Link href="/classes" className="text-sm text-indigo-600 hover:underline">
+          <Link
+            href="/classes"
+            className="text-sm text-indigo-600 hover:underline"
+          >
             Manage classes →
           </Link>
         </div>
