@@ -25,15 +25,15 @@ export const studentKeys = {
 export function useAllStudents() {
   return useQuery({
     queryKey: studentKeys.list(),
-    queryFn: () => request<Student[]>("/api/students"),
-    staleTime: 60 * 1000,
+    queryFn: () => request("/api/students"),
+    staleTime: 5 * 1000,
   });
 }
 /** One student. Disabled until id exists. */
 export function useGetStudent(id: string) {
   return useQuery({
     queryKey: studentKeys.detail(id),
-    queryFn: () => request<Student>(`/api/students/${id}`),
+    queryFn: () => request(`/api/students/${id}`),
     enabled: !!id,
   });
 }

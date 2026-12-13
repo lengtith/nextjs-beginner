@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useAllStudents } from "@/hooks/useStudents";
+import { useAllStudents, useCreateStudent } from "@/hooks/useStudents";
 
 export default function StudentsPage() {
   const {
@@ -11,6 +11,8 @@ export default function StudentsPage() {
     isError,
     error,
   } = useAllStudents();
+
+  const { mutate } = useCreateStudent();
 
   const [name, setName] = useState("");
   const [age, setAge] = useState("");
@@ -25,26 +27,20 @@ export default function StudentsPage() {
   async function createStudent(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
+
     try {
-      const response = await fetch("/api/students", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          age: Number(age),
-          card: cardNumber
-            ? { number: cardNumber, expires: cardExpires }
-            : undefined,
-        }),
-      });
-      if (!response.ok) throw new Error((await response.json()).message);
-      setName("");
-      setAge("");
-      setCardNumber("");
-      setCardExpires("");
-      // await loadStudents();
+      mutate(
+        { name, age: Number(age) },
+        {
+          onSuccess: () => {
+            setName("");
+            setAge("");
+          },
+          onError: () => {},
+        },
+      );
     } catch (err) {
-      // setError(String(err));
+      console.log(err);
     } finally {
       setSaving(false);
     }
